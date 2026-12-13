@@ -1,0 +1,12 @@
+{
+  "name": "jogo-dos-testes",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "node scripts/servir.mjs",
+    "e2e": "playwright test"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.63.0"
+  }
+}

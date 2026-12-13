@@ -1,0 +1,68 @@
+name: Docker image
+
+# Testa e, se passar, publica a imagem para a VPS em https://testes.marciowendell.com.br/, sem basePath
+# (rotas no repo wenderu00/vps). Workflow em wenderu00/workflows; secrets: VPS_HOST, VPS_USER, VPS_SSH_KEY.
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  # No container do Playwright (mesma versão do @playwright/test) para o navegador bater com o local.
+  # Confere o hash do script na CSP e joga a página inteira com a CSP em modo que bloqueia.
+  testes:
+    runs-on: ubuntu-latest
+    container:
+      image: mcr.microsoft.com/playwright:v1.63.0-noble
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run e2e
+        env:
+          CI: "true"
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: relatorio-playwright
+          path: |
+            playwright-report
+            test-results
+          retention-days: 7
+
+  # Constrói a imagem que vai para a VPS e confere o que o nginx responde: um erro aqui derrubaria o
+  # container na VPS.
+  imagem:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker build -t testes:ci .
+      - run: docker run --rm testes:ci nginx -t
+      - name: Respostas do nginx
+        run: |
+          set -eu
+          docker run -d --name site -p 8080:80 testes:ci
+          sleep 2
+          curl -fsS -D cabecalhos.txt -o pagina.html http://localhost:8080/
+          cat cabecalhos.txt
+          cmp pagina.html index.html
+          grep -qi '^content-security-policy-report-only: ' cabecalhos.txt
+          grep -qi '^cache-control: no-cache' cabecalhos.txt
+          curl -fsS -H 'Accept-Encoding: gzip' -D - -o /dev/null http://localhost:8080/ | grep -qi '^content-encoding: gzip'
+          test "$(curl -s -o /dev/null -w '%{http_code}' http://localhost:8080/nao-existe)" = 404
+
+  vps:
+    needs: [testes, imagem]
+    if: github.event_name != 'pull_request'
+    uses: wenderu00/workflows/.github/workflows/docker-vps.yml@v1.3
+    permissions:
+      contents: read
+      packages: write
+    with:
+      servico: testes
+      base-path: ""
+    secrets: inherit
