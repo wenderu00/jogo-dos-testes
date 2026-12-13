@@ -1,0 +1,4 @@
+# Só index.html e docker/ entram na imagem.
+*
+!index.html
+!docker/
