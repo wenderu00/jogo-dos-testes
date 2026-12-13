@@ -20,7 +20,7 @@ export default defineConfig({
     { name: "desktop", use: { colorScheme: "light", viewport: { width: 1280, height: 900 } } },
   ],
   webServer: {
-    command: "node scripts/servir.mjs",
+    command: "node scripts/serve-out.mjs",
     url: `http://localhost:${port}`,
     env: { PORT: String(port) },
     reuseExistingServer: !process.env.CI,

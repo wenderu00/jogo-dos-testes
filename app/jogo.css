@@ -1,0 +1,24 @@
+/* Animações próprias do jogo, fora do globals.css (que o shadcn reescreve a cada add). Só com movimento liberado. */
+@media (prefers-reduced-motion: no-preference) {
+  /* Opção errada: balança de lado. */
+  .jogo-sacode {
+    animation: jogo-sacode 320ms var(--mw-ease-standard);
+  }
+  @keyframes jogo-sacode {
+    20% { translate: -6px 0; }
+    40% { translate: 6px 0; }
+    60% { translate: -4px 0; }
+    80% { translate: 3px 0; }
+  }
+
+  /* Mutante que acabou de sobreviver: tremida com sombra roxa e amarela. */
+  .jogo-glitch {
+    animation: jogo-glitch 320ms steps(2) 2;
+  }
+  @keyframes jogo-glitch {
+    0% { translate: 0; }
+    25% { translate: -3px 1px; box-shadow: 3px 0 0 var(--color-mutant); }
+    50% { translate: 3px -1px; box-shadow: -3px 0 0 var(--color-accent); }
+    75% { translate: -1px 0; }
+  }
+}

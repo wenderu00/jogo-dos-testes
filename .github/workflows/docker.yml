@@ -10,7 +10,8 @@ on:
 
 jobs:
   # No container do Playwright (mesma versão do @playwright/test) para o navegador bater com o local.
-  # Confere o hash do script na CSP e joga a página inteira com a CSP em modo que bloqueia.
+  # Lint, tipos, testes da lógica do jogo, build estático e o Playwright jogando as três estações com a
+  # CSP em modo que bloqueia.
   testes:
     runs-on: ubuntu-latest
     container:
@@ -22,6 +23,10 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
+      - run: npm run lint
+      - run: npx tsc --noEmit
+      - run: npm test
+      - run: npm run build
       - run: npm run e2e
         env:
           CI: "true"
@@ -49,11 +54,16 @@ jobs:
           sleep 2
           curl -fsS -D cabecalhos.txt -o pagina.html http://localhost:8080/
           cat cabecalhos.txt
-          cmp pagina.html index.html
+          grep -q 'Testes que' pagina.html
           grep -qi '^content-security-policy-report-only: ' cabecalhos.txt
           grep -qi '^cache-control: no-cache' cabecalhos.txt
           curl -fsS -H 'Accept-Encoding: gzip' -D - -o /dev/null http://localhost:8080/ | grep -qi '^content-encoding: gzip'
-          test "$(curl -s -o /dev/null -w '%{http_code}' http://localhost:8080/nao-existe)" = 404
+          # Os chunks do Next, com hash no nome, ficam no cache para sempre.
+          chunk="$(grep -o '/_next/static/[^"]*\.js' pagina.html | head -1)"
+          curl -fsS -D - -o /dev/null "http://localhost:8080$chunk" | grep -qi '^cache-control: public, max-age=31536000, immutable'
+          # Fora da raiz: 404 com a página do Next.
+          test "$(curl -s -o nao-existe.html -w '%{http_code}' http://localhost:8080/nao-existe)" = 404
+          grep -q 'não existe' nao-existe.html
 
   vps:
     needs: [testes, imagem]
