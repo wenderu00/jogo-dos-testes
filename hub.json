@@ -3,5 +3,6 @@
   "nome": "Jogo dos testes",
   "descricao": "Jogo de workshop sobre TDD, BDD e teste de mutação: escreva o teste antes do código, monte cenários Dado, Quando, Então e solte mutantes para ver se os testes seguram.",
   "tags": ["testes", "workshop"],
-  "slug": "testes"
+  "slug": "testes",
+  "relaciona": ["mwds", "onibus"]
 }

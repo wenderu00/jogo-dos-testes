@@ -2,7 +2,7 @@ import type { Page } from "@playwright/test";
 
 /**
  * Faz a página valer a CSP de docker/csp.conf em modo que bloqueia, mesmo enquanto produção estiver em Report-Only:
- * com o cookie csp=aplicar, scripts/servir.mjs manda a mesma política como Content-Security-Policy.
+ * com o cookie csp=aplicar, scripts/serve-out.mjs manda a mesma política como Content-Security-Policy.
  * Devolve a lista de violações (evento securitypolicyviolation e mensagens de CSP no console).
  */
 export async function aplicarCsp(page: Page, baseURL: string | undefined) {
